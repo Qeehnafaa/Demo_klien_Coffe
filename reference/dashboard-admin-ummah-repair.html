@@ -1,0 +1,179 @@
+<style>
+  * { box-sizing: border-box; }
+  .ur-wrap { font-family: -apple-system, 'Segoe UI', sans-serif; color: #1c1c1a; }
+  .ur-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .ur-brand { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #04342C; }
+  .ur-brand span { color: #0F6E56; }
+  .ur-sub { font-size: 13px; color: #6b6a63; margin-top: 2px; }
+  .ur-live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #0F6E56; }
+  .ur-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; animation: ur-pulse 1.8s infinite; }
+  @keyframes ur-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .ur-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin-bottom: 22px; }
+  .ur-metric { background: #F1F5F2; border-radius: 10px; padding: 12px 14px; }
+  .ur-metric b { display: block; font-size: 22px; font-weight: 700; color: #04342C; }
+  .ur-metric span { font-size: 12px; color: #6b6a63; }
+  .ur-panel { background: #ffffff; border: 1px solid #E4E2D9; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  .ur-panel h3 { font-size: 14px; font-weight: 700; margin: 0 0 12px; color: #04342C; }
+  .ur-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; }
+  .ur-field { display: flex; flex-direction: column; gap: 4px; }
+  .ur-field label { font-size: 12px; color: #6b6a63; }
+  .ur-field input, .ur-field select, .ur-field textarea {
+    border: 1px solid #D8D6CB; border-radius: 7px; padding: 8px 10px; font-size: 13px; font-family: inherit; background: #FCFBF8;
+  }
+  .ur-field textarea { resize: vertical; min-height: 36px; grid-column: 1 / -1; }
+  .ur-btn { margin-top: 12px; background: #0F6E56; color: #fff; border: none; border-radius: 7px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .ur-btn:hover { background: #085041; }
+  .ur-btn:disabled { opacity: 0.5; cursor: default; }
+  .ur-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ur-tab { font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid #D8D6CB; background: #fff; cursor: pointer; color: #4a4943; }
+  .ur-tab.active { background: #04342C; color: #fff; border-color: #04342C; }
+  .ur-ticket { border: 1px solid #E4E2D9; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .ur-ticket-main { flex: 1; min-width: 200px; }
+  .ur-ticket-title { font-size: 14px; font-weight: 700; color: #1c1c1a; }
+  .ur-ticket-meta { font-size: 12px; color: #6b6a63; margin-top: 2px; }
+  .ur-ticket-note { font-size: 12px; color: #4a4943; margin-top: 6px; }
+  .ur-ticket-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .ur-status-select { font-size: 12px; padding: 5px 8px; border-radius: 7px; border: 1px solid #D8D6CB; background: #fff; font-weight: 600; }
+  .ur-del { font-size: 11px; color: #A32D2D; background: none; border: none; cursor: pointer; text-decoration: underline; }
+  .ur-empty { text-align: center; color: #9a988f; font-size: 13px; padding: 24px 0; }
+  .ur-shared-note { font-size: 11px; color: #9a988f; margin-top: -8px; margin-bottom: 18px; }
+</style>
+
+<div class="ur-wrap">
+  <div class="ur-header">
+    <div>
+      <div class="ur-brand">Ummah<span>_repair</span></div>
+      <div class="ur-sub">Dashboard admin — laporan service handphone</div>
+    </div>
+    <div class="ur-live"><span class="ur-dot"></span>tersinkron otomatis</div>
+  </div>
+  <div class="ur-shared-note">Data di sini dibagikan ke semua staf/admin yang membuka dashboard ini.</div>
+
+  <div class="ur-metrics" id="ur-metrics"></div>
+
+  <div class="ur-panel">
+    <h3>Tambah service masuk</h3>
+    <div class="ur-grid">
+      <div class="ur-field"><label>Nama pelanggan</label><input id="f-nama" placeholder="cth. Budi Santoso" /></div>
+      <div class="ur-field"><label>Merk hp</label><input id="f-merk" placeholder="cth. Samsung" /></div>
+      <div class="ur-field"><label>Seri / tipe</label><input id="f-seri" placeholder="cth. A54 5G" /></div>
+      <div class="ur-field"><label>Kerusakan</label><input id="f-kerusakan" placeholder="cth. layar retak" /></div>
+      <div class="ur-field"><label>Keterangan</label><textarea id="f-ket" placeholder="catatan tambahan (opsional)"></textarea></div>
+    </div>
+    <button class="ur-btn" id="ur-add-btn" onclick="urAddTicket()">Simpan service masuk</button>
+  </div>
+
+  <div class="ur-panel">
+    <h3>Daftar service</h3>
+    <div class="ur-tabs" id="ur-tabs"></div>
+    <div id="ur-list"></div>
+  </div>
+</div>
+
+<script>
+const STATUSES = ['Baru masuk', 'Sedang diservice', 'Menunggu sparepart', 'Selesai', 'Sudah diambil'];
+const STORAGE_KEY = 'ummah-repair-tickets';
+let tickets = [];
+let activeTab = 'Semua';
+
+function uid() { return 't-' + Date.now() + '-' + Math.floor(Math.random() * 1000); }
+
+async function loadTickets() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true);
+    tickets = res ? JSON.parse(res.value) : [];
+  } catch (e) {
+    tickets = [];
+  }
+  render();
+}
+
+async function saveTickets() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(tickets), true);
+  } catch (e) {
+    console.error('Gagal menyimpan', e);
+  }
+}
+
+function urAddTicket() {
+  const nama = document.getElementById('f-nama').value.trim();
+  const merk = document.getElementById('f-merk').value.trim();
+  const seri = document.getElementById('f-seri').value.trim();
+  const kerusakan = document.getElementById('f-kerusakan').value.trim();
+  const ket = document.getElementById('f-ket').value.trim();
+  if (!nama || !merk || !kerusakan) {
+    alert('Isi minimal nama pelanggan, merk hp, dan kerusakan.');
+    return;
+  }
+  const btn = document.getElementById('ur-add-btn');
+  btn.disabled = true;
+  tickets.unshift({
+    id: uid(), nama, merk, seri, kerusakan, keterangan: ket,
+    status: 'Baru masuk', tanggal: new Date().toISOString()
+  });
+  saveTickets().then(() => {
+    ['f-nama','f-merk','f-seri','f-kerusakan','f-ket'].forEach(id => document.getElementById(id).value = '');
+    btn.disabled = false;
+    render();
+  });
+}
+
+function urUpdateStatus(id, status) {
+  const t = tickets.find(x => x.id === id);
+  if (t) { t.status = status; saveTickets(); render(); }
+}
+
+function urDelete(id) {
+  tickets = tickets.filter(x => x.id !== id);
+  saveTickets(); render();
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  const metricsEl = document.getElementById('ur-metrics');
+  const counts = { total: tickets.length };
+  STATUSES.forEach(s => counts[s] = tickets.filter(t => t.status === s).length);
+  metricsEl.innerHTML = `
+    <div class="ur-metric"><b>${counts.total}</b><span>Total tiket</span></div>
+    <div class="ur-metric"><b>${counts['Sedang diservice'] || 0}</b><span>Sedang dikerjakan</span></div>
+    <div class="ur-metric"><b>${counts['Menunggu sparepart'] || 0}</b><span>Tunggu sparepart</span></div>
+    <div class="ur-metric"><b>${counts['Selesai'] || 0}</b><span>Selesai, belum diambil</span></div>
+  `;
+
+  const tabsEl = document.getElementById('ur-tabs');
+  const tabs = ['Semua', ...STATUSES];
+  tabsEl.innerHTML = tabs.map(t => `<button class="ur-tab ${t === activeTab ? 'active' : ''}" onclick="urSetTab('${t}')">${t}${t !== 'Semua' ? ' (' + (counts[t] || 0) + ')' : ''}</button>`).join('');
+
+  const listEl = document.getElementById('ur-list');
+  const filtered = activeTab === 'Semua' ? tickets : tickets.filter(t => t.status === activeTab);
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="ur-empty">Belum ada tiket di kategori ini.</div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(t => `
+    <div class="ur-ticket">
+      <div class="ur-ticket-main">
+        <div class="ur-ticket-title">${t.nama} — ${t.merk}${t.seri ? ' ' + t.seri : ''}</div>
+        <div class="ur-ticket-meta">${t.kerusakan} · masuk ${fmtDate(t.tanggal)}</div>
+        ${t.keterangan ? `<div class="ur-ticket-note">${t.keterangan}</div>` : ''}
+      </div>
+      <div class="ur-ticket-side">
+        <select class="ur-status-select" onchange="urUpdateStatus('${t.id}', this.value)">
+          ${STATUSES.map(s => `<option value="${s}" ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <button class="ur-del" onclick="urDelete('${t.id}')">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function urSetTab(t) { activeTab = t; render(); }
+
+loadTickets();
+setInterval(loadTickets, 4000);
+</script>

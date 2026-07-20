@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0a0c0f;
+  --charcoal: #15181d;
+  --charcoal-soft: #1b1f26;
+  --line: #262b33;
+  --coral: #ff6b47;
+  --coral-dim: #cc5439;
+  --indigo: #5b7fff;
+  --indigo-dim: #4763c9;
+  --bone: #edeae2;
+  --mute: #8a8f98;
+}
+
+
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 3px;
+}
+/* Matikan focus ring biru bawaan browser & plugin di semua elemen form */
+input,
+select,
+textarea,
+button {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Firefox: hilangin dotted inner ring khusus di select */
+select:-moz-focusring {
+  color: transparent;
+  text-shadow: 0 0 0 #000;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.animate-marquee-left {
+  animation: marquee-left 32s linear infinite;
+}
+.animate-marquee-right {
+  animation: marquee-right 38s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes orb-drift-1 {
+  0%, 100% { transform: translate(-10%, -10%) scale(1); }
+  50% { transform: translate(6%, 8%) scale(1.15); }
+}
+@keyframes orb-drift-2 {
+  0%, 100% { transform: translate(8%, 6%) scale(1); }
+  50% { transform: translate(-8%, -6%) scale(1.1); }
+}
+.orb-1 { animation: orb-drift-1 14s ease-in-out infinite; }
+.orb-2 { animation: orb-drift-2 17s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .orb-1,
+  .orb-2 {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.text-gradient {
+  background: linear-gradient(95deg, var(--coral), var(--indigo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rule-gradient {
+  background: linear-gradient(95deg, var(--coral), var(--indigo));
+}
